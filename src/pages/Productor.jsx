@@ -15,8 +15,8 @@ function TablaSolicitudes({ filas, conAcciones }) {
           <li key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{s.comprador}</p>
-              <p className="text-sm text-gray-600">{s.producto} · {s.cantidad} kg · {pesos(s.total)}</p>
-              <p className="text-xs text-gray-500">{s.fecha}</p>
+              <p className="text-sm text-gris">{s.producto} · {s.cantidad} kg · {pesos(s.total)}</p>
+              <p className="text-xs text-gris">{s.fecha}</p>
             </div>
             <div className="flex items-center gap-2">
               <Estado valor={estados[s.id]} />
@@ -67,20 +67,24 @@ export function PublicarProducto() {
       <form className="tarjeta grid gap-5 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); navegar('/productor/publicado') }}>
         <div className="md:col-span-2">
           <span className="etiqueta">Foto del producto</span>
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primario/40 bg-crema p-8 text-center text-sm text-gray-600">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primario/40 bg-crema p-8 text-center text-sm text-gris">
             <span className="text-3xl" aria-hidden="true">📷</span>
             Toca para tomar o subir una foto
             <input type="file" accept="image/*" className="sr-only" />
           </label>
         </div>
         <Campo id="producto" etiqueta="Nombre del producto" placeholder="Papa criolla" required />
-        <div>
-          <label htmlFor="categoria" className="etiqueta">Categoría</label>
-          <select id="categoria" className="campo" required defaultValue="">
-            <option value="" disabled>Elige una categoría</option>
-            {categorias.map((c) => <option key={c.nombre}>{c.nombre}</option>)}
-          </select>
-        </div>
+        <fieldset>
+          <legend className="etiqueta">Categoría</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {categorias.map((c) => (
+              <label key={c.nombre} className="flex cursor-pointer items-center gap-2 rounded-lg border border-black/10 px-3 py-2 text-sm has-[:checked]:border-primario has-[:checked]:bg-primario-claro has-[:checked]:font-semibold">
+                <input type="radio" name="categoria" value={c.nombre} required className="accent-primario" />
+                <span aria-hidden="true">{c.icono}</span>{c.nombre}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <Campo id="precio" etiqueta="Precio por kilo (COP)" type="number" min="0" placeholder="3000" required />
         <Campo id="cantidad" etiqueta="Cantidad disponible (kg)" type="number" min="1" placeholder="20" required />
         <div className="md:col-span-2">
@@ -103,7 +107,7 @@ export function ProductoPublicado() {
           <Miniatura icono="🥔" imagen="/productos/papa.png" alt="Papa criolla" />
           <div>
             <p className="font-semibold">Papa criolla, 20 kg</p>
-            <p className="text-sm text-gray-600">Tubérculos · {pesos(3000)} / kg</p>
+            <p className="text-sm text-gris">Tubérculos · {pesos(3000)} / kg</p>
           </div>
         </div>
         <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -125,11 +129,11 @@ export function MisProductos() {
               <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} />
               <div>
                 <h2 className="text-h3">{p.nombre}</h2>
-                <p className="text-sm text-gray-600">{p.categoria}</p>
+                <p className="text-sm text-gris">{p.categoria}</p>
               </div>
             </div>
             <p className="mt-4 font-semibold">{pesos(p.precio)} / kg</p>
-            <p className="text-sm text-gray-600">Disponible: {p.disponible} kg</p>
+            <p className="text-sm text-gris">Disponible: {p.disponible} kg</p>
             <div className="mt-4 flex gap-2">
               <button className="btn-secundario flex-1 px-3 py-2 text-sm">Editar</button>
               <button className="btn flex-1 border-2 border-error px-3 py-2 text-sm text-error hover:bg-red-50">Retirar</button>

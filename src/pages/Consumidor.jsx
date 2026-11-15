@@ -9,11 +9,19 @@ const botonSolicitudes = <Link to="/mis-solicitudes" className="btn-primario sel
 export function Catalogo() {
   const [params] = useSearchParams()
   const [categoria, setCategoria] = useState(null)
-  const lista = categoria ? productos.filter((p) => p.categoria === categoria) : productos
+  const [busqueda, setBusqueda] = useState('')
+  const texto = busqueda.trim().toLowerCase()
+  const lista = productos.filter((p) => (!categoria || p.categoria === categoria) && (!texto || p.nombre.toLowerCase().includes(texto)))
 
   return (
     <Layout rol="consumidor" titulo="Catálogo de productos" descripcion="Compra directo a los campesinos de Cundinamarca." accion={botonSolicitudes}
       activo={params.get('vista') === 'categorias' ? '/catalogo?vista=categorias' : undefined}>
+      <div className="mb-6">
+        <label htmlFor="buscar" className="sr-only">Buscar un producto</label>
+        <input id="buscar" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="🔍 Busca un producto, por ejemplo: papa criolla" className="campo" />
+      </div>
+
       <section className="flex flex-col overflow-hidden rounded-2xl bg-banner text-white sm:flex-row">
         <div className="flex items-center justify-center bg-gradient-to-br from-red-500 to-orange-400 p-6 sm:w-2/5"><img src="/productos/tomate.webp" alt="" className="h-36 object-contain drop-shadow-lg" /></div>
         <div className="flex flex-1 items-center justify-between gap-4 p-6">
@@ -42,7 +50,7 @@ export function Catalogo() {
       </div>
 
       <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
-        <div className="hidden grid-cols-5 bg-crema px-4 py-3 text-xs font-semibold text-gray-600 md:grid">
+        <div className="hidden grid-cols-5 bg-crema px-4 py-3 text-xs font-semibold text-gris md:grid">
           <span>Producto</span><span>Productor</span><span>Precio</span><span>Estado</span><span>Cantidad</span>
         </div>
         <ul className="divide-y divide-black/5">
@@ -50,15 +58,16 @@ export function Catalogo() {
             <li key={p.id}>
               <Link to={`/producto/${p.id}`} className="grid grid-cols-2 items-center gap-2 px-4 py-4 hover:bg-hueso md:grid-cols-5">
                 <span className="flex items-center gap-3"><Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} />
-                  <span><span className="block font-semibold">{p.nombre}</span><span className="text-xs text-gray-500">{p.categoria}</span></span>
+                  <span><span className="block font-semibold">{p.nombre}</span><span className="text-xs text-gris">{p.categoria}</span></span>
                 </span>
                 <span className="text-right text-sm md:text-left">{p.productor}</span>
                 <span className="font-semibold">{pesos(p.precio)} / kg</span>
                 <span className="text-right md:text-left"><Estado valor="Disponible" /></span>
-                <span className="hidden text-sm text-gray-500 md:block">{p.disponible} kg</span>
+                <span className="hidden text-sm text-gris md:block">{p.disponible} kg</span>
               </Link>
             </li>
           ))}
+          {lista.length === 0 && <li className="px-4 py-6 text-center text-sm text-gris">No encontramos productos con esa búsqueda.</li>}
         </ul>
       </div>
     </Layout>
@@ -77,11 +86,11 @@ export function DetalleProducto() {
       <article className="tarjeta flex flex-col items-center text-center sm:p-10">
         <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} tam="lg" />
         <h2 className="mt-4 text-3xl font-bold text-primario">{p.nombre}</h2>
-        <p className="mt-1 text-sm text-gray-600">{p.categoria} · Cosechada {p.cosecha} en {p.origen}</p>
+        <p className="mt-1 text-sm text-gris">{p.categoria} · Cosechada {p.cosecha} en {p.origen}</p>
 
         <div className="mt-6 w-full max-w-lg rounded-xl bg-crema p-5 text-left">
           <p className="text-h3">{pesos(p.precio)} / kg · Disponible: {p.disponible} kg</p>
-          <p className="mt-1 text-sm text-gray-600">Productor: {p.productor}{p.encargado ? ` · ${p.encargado}` : ''}</p>
+          <p className="mt-1 text-sm text-gris">Productor: {p.productor}{p.encargado ? ` · ${p.encargado}` : ''}</p>
           <label htmlFor="kilos" className="etiqueta mt-4">Cantidad a pedir (kg)</label>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setKilos(Math.max(1, kilos - 1))} className="btn-secundario h-11 w-11 p-0" aria-label="Quitar un kilo">−</button>
@@ -96,7 +105,7 @@ export function DetalleProducto() {
           <button disabled={excede} onClick={() => navegar('/solicitud-enviada', { state: { p, kilos } })} className="btn-primario">Enviar solicitud</button>
           <Link to="/catalogo" className="btn-secundario">Volver al catálogo</Link>
         </div>
-        <p className="mt-4 text-xs text-gray-500">El pago y la entrega se acuerdan directamente con el productor.</p>
+        <p className="mt-4 text-xs text-gris">El pago y la entrega se acuerdan directamente con el productor.</p>
       </article>
     </Layout>
   )
@@ -111,7 +120,7 @@ export function SolicitudEnviada() {
           <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} />
           <div>
             <p className="font-semibold">{p.nombre}, 3 kg, {pesos(p.precio)} / kg</p>
-            <p className="text-sm text-gray-600">{p.productor} · Total: {pesos(9000)}</p>
+            <p className="text-sm text-gris">{p.productor} · Total: {pesos(9000)}</p>
             <Estado valor="Pendiente" />
           </div>
         </div>
@@ -132,7 +141,7 @@ export function MisSolicitudes() {
           <li key={s.id} className="tarjeta flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{s.producto} · {s.cantidad} kg</p>
-              <p className="text-sm text-gray-600">{s.productor} · {pesos(s.total)} · {s.fecha}</p>
+              <p className="text-sm text-gris">{s.productor} · {pesos(s.total)} · {s.fecha}</p>
             </div>
             <Estado valor={s.estado} />
           </li>

@@ -2,7 +2,7 @@ const estilosEstado = {
   Disponible: 'bg-primario-claro text-primario-oscuro',
   Aceptada: 'bg-primario-claro text-primario-oscuro',
   Nueva: 'bg-primario-claro text-primario-oscuro',
-  Pendiente: 'bg-pendiente-fondo text-pendiente',
+  Pendiente: 'bg-pendiente-fondo text-bosque ring-1 ring-pendiente',
   Rechazada: 'bg-red-50 text-error',
 }
 
@@ -24,7 +24,7 @@ export function Estadistica({ titulo, valor, nota, icono }) {
         <span aria-hidden="true">{icono}</span>
       </div>
       <p className="mt-2 text-h1">{valor}</p>
-      <p className="mt-3 text-xs text-gray-500">{nota}</p>
+      <p className="mt-3 text-xs text-gris">{nota}</p>
     </div>
   )
 }
@@ -34,7 +34,7 @@ export function Campo({ id, etiqueta, ayuda, ...props }) {
     <div>
       <label htmlFor={id} className="etiqueta">{etiqueta}</label>
       <input id={id} className="campo" {...props} />
-      {ayuda && <p className="mt-1 text-xs text-gray-500">{ayuda}</p>}
+      {ayuda && <p className="mt-1 text-xs text-gris">{ayuda}</p>}
     </div>
   )
 }
@@ -44,7 +44,7 @@ export function Confirmacion({ titulo, texto, children }) {
     <div className="tarjeta flex flex-col items-center text-center sm:p-10">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primario text-2xl text-white" aria-hidden="true">✓</span>
       <h2 className="mt-4 text-h2 text-primario-oscuro">{titulo}</h2>
-      <p className="mt-1 text-badge font-normal text-gray-600">{texto}</p>
+      <p className="mt-1 text-badge font-normal text-gris">{texto}</p>
       {children}
     </div>
   )
