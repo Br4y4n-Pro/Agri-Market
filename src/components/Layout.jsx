@@ -5,8 +5,8 @@ const menus = {
     subtitulo: 'Espacio del productor',
     items: [
       { to: '/productor', texto: 'Inicio', icono: '🏠', exacto: true },
-      { to: '/productor/productos', texto: 'Mis productos', icono: '📦' },
-      { to: '/productor/publicar', texto: 'Publicar producto', icono: '➕' },
+      { to: '/productor/productos', texto: 'Mis productos', corto: 'Productos', icono: '📦' },
+      { to: '/productor/publicar', texto: 'Publicar producto', corto: 'Publicar', icono: '➕' },
       { to: '/productor/solicitudes', texto: 'Solicitudes', icono: '📋' },
       { to: '/productor/resumen', texto: 'Resumen', icono: '📊' },
     ],
@@ -71,7 +71,7 @@ export default function Layout({ rol, activo, titulo, descripcion, accion, child
         {menu.items.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.exacto}
             className={({ isActive }) => `flex min-w-14 flex-col items-center rounded-lg px-2 py-1 text-[11px] ${esActivo(isActive, i.to) ? 'bg-activo font-semibold text-primario-oscuro' : 'text-gris'}`}>
-            <span aria-hidden="true" className="text-lg">{i.icono}</span>{i.texto.replace(' producto', '')}
+            <span aria-hidden="true" className="text-lg">{i.icono}</span>{i.corto ?? i.texto}
           </NavLink>
         ))}
       </nav>
