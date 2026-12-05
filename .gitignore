@@ -2,3 +2,4 @@ node_modules
 dist
 .claude
 coverage
+public/cjm_tmp.json
