@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
+import Icono from '../components/Icono'
 import { Estado, Estadistica, Miniatura, Confirmacion } from '../components/Ui'
 import { productos, categorias, misSolicitudes, pesos } from '../data/datos'
 
@@ -19,7 +20,7 @@ export function Catalogo() {
       <div className="mb-6">
         <label htmlFor="buscar" className="sr-only">Buscar un producto</label>
         <input id="buscar" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="🔍 Busca un producto, por ejemplo: papa criolla" className="campo" />
+          placeholder="Busca un producto, por ejemplo: papa criolla" className="campo" />
       </div>
 
       <section className="flex flex-col overflow-hidden rounded-2xl bg-banner text-white sm:flex-row">
@@ -31,7 +32,7 @@ export function Catalogo() {
             <p className="text-sm text-white/85">Tomates cosechados en Fusagasugá y vendidos sin intermediarios.</p>
             <p className="mt-4 text-sm text-activo">Desde {pesos(2500)} / kg</p>
           </div>
-          <span className="hidden text-4xl sm:block" aria-hidden="true">👨‍🌾</span>
+          <span className="hidden text-activo sm:block"><Icono nombre="productor" className="h-10 w-10" /></span>
         </div>
       </section>
 

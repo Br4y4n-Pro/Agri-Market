@@ -1,14 +1,14 @@
 export const categorias = [
-  { nombre: 'Frutas', total: 12, icono: '🍊' },
-  { nombre: 'Hortalizas', total: 5, icono: '🥬' },
-  { nombre: 'Tubérculos', total: 3, icono: '🥔' },
-  { nombre: 'Granos', total: 9, icono: '🌽' },
+  { nombre: 'Frutas', total: 12, icono: 'frutas' },
+  { nombre: 'Hortalizas', total: 5, icono: 'hortalizas' },
+  { nombre: 'Tubérculos', total: 3, icono: 'tuberculos' },
+  { nombre: 'Granos', total: 9, icono: 'granos' },
 ]
 
 export const productos = [
-  { id: 1, nombre: 'Tomate chonto', categoria: 'Hortalizas', productor: 'Granja de tomates', precio: 2500, disponible: 40, icono: '🍅', imagen: '/productos/tomate.webp', origen: 'Fusagasugá, Cundinamarca', cosecha: 'hace 2 días' },
-  { id: 2, nombre: 'Papa criolla', categoria: 'Tubérculos', productor: 'Finca La Esperanza', encargado: 'Doña Rosa', precio: 3000, disponible: 20, icono: '🥔', imagen: '/productos/papa.png', origen: 'Zipaquirá, Cundinamarca', cosecha: 'hace 3 días' },
-  { id: 3, nombre: 'Cebolla cabezona', categoria: 'Hortalizas', productor: 'Cultivos Don Carlos', precio: 2000, disponible: 35, icono: '🧅', imagen: '/productos/cebolla.png', origen: 'Tausa, Cundinamarca', cosecha: 'hace 1 día' },
+  { id: 1, nombre: 'Tomate chonto', categoria: 'Hortalizas', productor: 'Granja de tomates', precio: 2500, disponible: 40, icono: 'hortalizas', imagen: '/productos/tomate.webp', origen: 'Fusagasugá, Cundinamarca', cosecha: 'hace 2 días' },
+  { id: 2, nombre: 'Papa criolla', categoria: 'Tubérculos', productor: 'Finca La Esperanza', encargado: 'Doña Rosa', precio: 3000, disponible: 20, icono: 'tuberculos', imagen: '/productos/papa.png', origen: 'Zipaquirá, Cundinamarca', cosecha: 'hace 3 días' },
+  { id: 3, nombre: 'Cebolla cabezona', categoria: 'Hortalizas', productor: 'Cultivos Don Carlos', precio: 2000, disponible: 35, icono: 'hortalizas', imagen: '/productos/cebolla.png', origen: 'Tausa, Cundinamarca', cosecha: 'hace 1 día' },
 ]
 
 export const solicitudesRecibidas = [

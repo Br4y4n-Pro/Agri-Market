@@ -1,7 +1,7 @@
 import { productos as productosIniciales, categorias } from '../data/datos'
 import { useAlmacenamiento } from './useAlmacenamiento'
 
-const iconoDe = (categoria) => categorias.find((c) => c.nombre === categoria)?.icono || '🧺'
+const iconoDe = (categoria) => categorias.find((c) => c.nombre === categoria)?.icono || 'canasta'
 
 export function useProductos() {
   const [productos, setProductos] = useAlmacenamiento('productos', productosIniciales)

@@ -23,7 +23,7 @@ describe('useProductos', () => {
     const { result } = renderHook(() => useProductos())
     let nuevo
     act(() => { nuevo = result.current.publicar({ nombre: 'Café', categoria: 'Otra', precio: 1, disponible: 1 }) })
-    expect(nuevo.icono).toBe('🧺')
+    expect(nuevo.icono).toBe('canasta')
     expect(result.current.productos[0].nombre).toBe('Café')
   })
 })

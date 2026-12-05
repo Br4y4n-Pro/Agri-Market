@@ -1,22 +1,23 @@
 import { NavLink, Link } from 'react-router-dom'
+import Icono from './Icono'
 
 const menus = {
   productor: {
     subtitulo: 'Espacio del productor',
     items: [
-      { to: '/productor', texto: 'Inicio', icono: '🏠', exacto: true },
-      { to: '/productor/productos', texto: 'Mis productos', corto: 'Productos', icono: '📦' },
-      { to: '/productor/publicar', texto: 'Publicar producto', corto: 'Publicar', icono: '➕' },
-      { to: '/productor/solicitudes', texto: 'Solicitudes', icono: '📋' },
-      { to: '/productor/resumen', texto: 'Resumen', icono: '📊' },
+      { to: '/productor', texto: 'Inicio', icono: 'inicio', exacto: true },
+      { to: '/productor/productos', texto: 'Mis productos', corto: 'Productos', icono: 'productos' },
+      { to: '/productor/publicar', texto: 'Publicar producto', corto: 'Publicar', icono: 'publicar' },
+      { to: '/productor/solicitudes', texto: 'Solicitudes', icono: 'solicitudes' },
+      { to: '/productor/resumen', texto: 'Resumen', icono: 'resumen' },
     ],
   },
   consumidor: {
     subtitulo: 'Espacio del comprador',
     items: [
-      { to: '/catalogo', texto: 'Catálogo', icono: '🛒' },
-      { to: '/catalogo?vista=categorias', texto: 'Categorías', icono: '🗂️' },
-      { to: '/mis-solicitudes', texto: 'Mis solicitudes', icono: '📋' },
+      { to: '/catalogo', texto: 'Catálogo', icono: 'catalogo' },
+      { to: '/catalogo?vista=categorias', texto: 'Categorías', icono: 'categorias' },
+      { to: '/mis-solicitudes', texto: 'Mis solicitudes', icono: 'solicitudes' },
     ],
   },
 }
@@ -38,13 +39,13 @@ export default function Layout({ rol, activo, titulo, descripcion, accion, child
           <nav className="mt-8 space-y-1" aria-label="Menú principal">
             {menu.items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.exacto} className={({ isActive }) => claseItem(isActive, i.to)}>
-                <span aria-hidden="true">{i.icono}</span>{i.texto}
+                <Icono nombre={i.icono} />{i.texto}
               </NavLink>
             ))}
           </nav>
         </div>
         <div className="border-t border-black/10 pt-4">
-          <Link to="/" className="flex items-center gap-2 text-badge text-primario-oscuro">← Cerrar sesión</Link>
+          <Link to="/" className="flex items-center gap-2 text-badge text-primario-oscuro"><Icono nombre="volver" className="h-4 w-4" /> Cerrar sesión</Link>
           <p className="mt-3 text-xs text-gris">Del campo colombiano a tu mesa.</p>
         </div>
       </aside>
@@ -71,7 +72,7 @@ export default function Layout({ rol, activo, titulo, descripcion, accion, child
         {menu.items.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.exacto}
             className={({ isActive }) => `flex min-w-14 flex-col items-center rounded-lg px-2 py-1 text-[11px] ${esActivo(isActive, i.to) ? 'bg-activo font-semibold text-primario-oscuro' : 'text-gris'}`}>
-            <span aria-hidden="true" className="text-lg">{i.icono}</span>{i.corto ?? i.texto}
+            <Icono nombre={i.icono} className="h-6 w-6" />{i.corto ?? i.texto}
           </NavLink>
         ))}
       </nav>

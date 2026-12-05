@@ -46,7 +46,7 @@ describe('Publicar producto', () => {
     expect(screen.getByText('Tu producto fue publicado')).toBeInTheDocument()
     expect(screen.getByText('Mora de Castilla, 15 kg')).toBeInTheDocument()
     const guardados = leer('productos', [])
-    expect(guardados[0]).toMatchObject({ nombre: 'Mora de Castilla', categoria: 'Frutas', precio: 4500, disponible: 15, icono: '🍊' })
+    expect(guardados[0]).toMatchObject({ nombre: 'Mora de Castilla', categoria: 'Frutas', precio: 4500, disponible: 15, icono: 'frutas' })
   })
 
   it('no publica y muestra los errores si el formulario está vacío', async () => {
@@ -101,7 +101,7 @@ describe('Mis productos', () => {
 
   it('retira un producto y muestra el aviso cuando ya no queda ninguno', async () => {
     const usuario = userEvent.setup()
-    guardar('productos', [{ id: 1, nombre: 'Tomate chonto', categoria: 'Hortalizas', precio: 2500, disponible: 40, icono: '🍅' }])
+    guardar('productos', [{ id: 1, nombre: 'Tomate chonto', categoria: 'Hortalizas', precio: 2500, disponible: 40, icono: 'hortalizas' }])
     abrir('/productor/productos')
     await usuario.click(screen.getByRole('button', { name: 'Retirar Tomate chonto' }))
     expect(screen.queryByText('Tomate chonto')).not.toBeInTheDocument()
@@ -131,7 +131,7 @@ describe('Solicitudes recibidas', () => {
 
 describe('Panel del productor', () => {
   it('calcula las cifras con los datos guardados', () => {
-    guardar('productos', [{ id: 1, nombre: 'Mora', categoria: 'Frutas', precio: 4000, disponible: 5, icono: '🍊' }])
+    guardar('productos', [{ id: 1, nombre: 'Mora', categoria: 'Frutas', precio: 4000, disponible: 5, icono: 'frutas' }])
     abrir('/productor')
     expect(cifra('Productos publicados')).toHaveTextContent('1')
     expect(screen.getByText('1 por agotarse')).toBeInTheDocument()

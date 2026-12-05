@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
+import Icono from '../components/Icono'
 import { Estado, Estadistica, Miniatura, Campo, Confirmacion } from '../components/Ui'
 import { categorias, pesos } from '../data/datos'
 import { useProductos } from '../hooks/useProductos'
@@ -49,13 +50,13 @@ export function PanelProductor() {
           <p className="mt-1 text-h1">Finca La Esperanza</p>
           <p className="text-sm text-white/85">Zipaquirá, Cundinamarca · Doña Rosa</p>
         </div>
-        <span className="text-5xl" aria-hidden="true">👩‍🌾</span>
+        <span className="text-activo"><Icono nombre="productor" className="h-14 w-14" /></span>
       </section>
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Estadistica titulo="Productos publicados" valor={productos.length} nota={`${porAgotarse} por agotarse`} icono="📦" />
-        <Estadistica titulo="Solicitudes nuevas" valor={r.nuevas} nota={r.nuevas ? 'Responde pronto' : 'Estás al día'} icono="📋" />
-        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota="Pedidos confirmados" icono="✅" />
-        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="💵" />
+        <Estadistica titulo="Productos publicados" valor={productos.length} nota={`${porAgotarse} por agotarse`} icono="productos" />
+        <Estadistica titulo="Solicitudes nuevas" valor={r.nuevas} nota={r.nuevas ? 'Responde pronto' : 'Estás al día'} icono="solicitudes" />
+        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota="Pedidos confirmados" icono="aceptada" />
+        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="dinero" />
       </div>
       <div className="mt-8 mb-3 flex items-center justify-between">
         <h2 className="text-h2">Solicitudes recientes</h2>
@@ -105,7 +106,7 @@ export function PublicarProducto() {
         <div className="md:col-span-2">
           <span className="etiqueta">Foto del producto</span>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primario/40 bg-crema p-8 text-center text-sm text-gris">
-            <span className="text-3xl" aria-hidden="true">📷</span>
+            <Icono nombre="camara" className="h-8 w-8 text-primario" />
             Toca para tomar o subir una foto
             <input type="file" accept="image/*" className="sr-only" />
           </label>
@@ -120,7 +121,7 @@ export function PublicarProducto() {
             {categorias.map((c) => (
               <label key={c.nombre} className="flex cursor-pointer items-center gap-2 rounded-lg border border-black/10 px-3 py-2 text-sm has-[:checked]:border-primario has-[:checked]:bg-primario-claro has-[:checked]:font-semibold">
                 <input type="radio" name="categoria" value={c.nombre} required className="accent-primario" />
-                <span aria-hidden="true">{c.icono}</span>{c.nombre}
+                <Icono nombre={c.icono} className="h-4 w-4 text-primario" />{c.nombre}
               </label>
             ))}
           </div>
@@ -244,10 +245,10 @@ export function ResumenVentas() {
   return (
     <Layout rol="productor" titulo="Resumen de ventas" descripcion="Lo que has vendido y lo que más te piden.">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Estadistica titulo="Solicitudes recibidas" valor={r.total} nota={`${r.nuevas} sin responder`} icono="📋" />
-        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota={`${porcentaje} % del total`} icono="✅" />
-        <Estadistica titulo="Rechazadas" valor={r.rechazadas} nota="Pedidos que no aceptaste" icono="✖️" />
-        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="💵" />
+        <Estadistica titulo="Solicitudes recibidas" valor={r.total} nota={`${r.nuevas} sin responder`} icono="solicitudes" />
+        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota={`${porcentaje} % del total`} icono="aceptada" />
+        <Estadistica titulo="Rechazadas" valor={r.rechazadas} nota="Pedidos que no aceptaste" icono="rechazada" />
+        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="dinero" />
       </div>
       <section className="tarjeta mt-6">
         <h2 className="text-h2">Lo que más te piden</h2>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Campo } from '../components/Ui'
+import Icono from '../components/Icono'
 
 function PanelAcceso({ children }) {
   return (
@@ -49,7 +50,7 @@ export function Registro() {
   const opcion = (valor, texto, icono) => (
     <button type="button" onClick={() => setRol(valor)} aria-pressed={rol === valor}
       className={`flex flex-1 flex-col items-center rounded-xl border-2 p-4 text-badge transition ${rol === valor ? 'border-primario bg-primario-claro text-primario-oscuro' : 'border-gris-claro text-gris'}`}>
-      <span className="text-2xl" aria-hidden="true">{icono}</span>{texto}
+      <Icono nombre={icono} className="h-7 w-7 text-primario" />{texto}
     </button>
   )
 
@@ -58,8 +59,8 @@ export function Registro() {
       <h2 className="text-h1">Crea tu cuenta</h2>
       <p className="mt-1 text-badge font-normal text-gris">Elige cómo vas a usar AgriMarket.</p>
       <div className="mt-6 flex gap-3">
-        {opcion('productor', 'Soy productor', '👨‍🌾')}
-        {opcion('consumidor', 'Soy comprador', '🛒')}
+        {opcion('productor', 'Soy productor', 'productor')}
+        {opcion('consumidor', 'Soy comprador', 'catalogo')}
       </div>
       <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); navegar(rol === 'productor' ? '/productor' : '/catalogo') }}>
         <Campo id="nombre" etiqueta="Nombre completo" placeholder="Carlos Pérez" required autoComplete="name" />
