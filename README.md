@@ -1,6 +1,6 @@
 # AgriMarket – maquetación (React + Vite + Tailwind CSS)
 
-Maquetación de las pantallas del MVP diseñadas en Figma. Todavía no hay backend: los datos salen de `src/data/datos.js` y los formularios solo navegan. La API en Node.js/Express y la base de datos en PostgreSQL van en la iteración 3 (tarjetas T-31 a T-33 de Trello).
+Maquetación de las pantallas del MVP diseñadas en Figma. En esta entrega solo se trabaja el frontend: los datos iniciales salen de `src/data/datos.js` y lo que cambia el usuario se guarda en el localStorage del navegador con el hook `useAlmacenamiento`.
 
 ## Cómo correrlo
 
@@ -10,6 +10,15 @@ npm run dev
 ```
 
 Abre http://localhost:5173
+
+## Pruebas
+
+```bash
+npm test           # corre las pruebas y queda pendiente de los cambios
+npm run coverage   # cobertura; exige mínimo 85 %
+```
+
+El reporte HTML de cobertura queda en `coverage/index.html`.
 
 ## Pantallas
 
@@ -32,6 +41,10 @@ Es mobile first: en celular se ve el menú inferior y en computador la barra lat
 ## Estructura
 
 - `tailwind.config.js`: colores y tipografía de la guía de estilos (Tablas 3 y 4 del documento).
+- `src/styles/`: estilos globales (`index.css`) y tokens de diseño.
+- `src/services/almacen.js`: leer y guardar datos en localStorage.
+- `src/hooks/useAlmacenamiento.js`: como `useState`, pero conserva el valor al recargar.
+- `src/test/`: configuración (`setup.js`) y pruebas con Vitest y Testing Library.
 - `src/components/Layout.jsx`: barra lateral y menú inferior según el rol.
 - `src/components/Ui.jsx`: componentes del UI Kit (estado, miniatura, estadística, campo, confirmación).
 - `src/pages/`: pantallas de acceso, productor y consumidor.
