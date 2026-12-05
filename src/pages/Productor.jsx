@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
 import { Estado, Estadistica, Miniatura, Campo, Confirmacion } from '../components/Ui'
-import { productos, solicitudesRecibidas, categorias, pesos } from '../data/datos'
+import { categorias, pesos } from '../data/datos'
+import { useProductos } from '../hooks/useProductos'
+import { useSolicitudesRecibidas, resumirSolicitudes } from '../hooks/useSolicitudesRecibidas'
 
 const botonPublicar = <Link to="/productor/publicar" className="btn-primario self-start">Publicar producto</Link>
 
-function TablaSolicitudes({ filas, conAcciones }) {
-  const [estados, setEstados] = useState(Object.fromEntries(filas.map((f) => [f.id, f.estado])))
+function TablaSolicitudes({ filas, onResponder }) {
+  if (filas.length === 0) return <p className="tarjeta text-center text-sm text-gris">Todavía no te han llegado solicitudes.</p>
   return (
     <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
       <ul className="divide-y divide-black/5">
@@ -19,11 +21,11 @@ function TablaSolicitudes({ filas, conAcciones }) {
               <p className="text-xs text-gris">{s.fecha}</p>
             </div>
             <div className="flex items-center gap-2">
-              <Estado valor={estados[s.id]} />
-              {conAcciones && estados[s.id] === 'Nueva' && (
+              <Estado valor={s.estado} />
+              {onResponder && s.estado === 'Nueva' && (
                 <>
-                  <button onClick={() => setEstados({ ...estados, [s.id]: 'Aceptada' })} className="btn-primario px-4 py-2 text-sm">Aceptar</button>
-                  <button onClick={() => setEstados({ ...estados, [s.id]: 'Rechazada' })} className="btn-secundario px-4 py-2 text-sm">Rechazar</button>
+                  <button onClick={() => onResponder(s.id, 'Aceptada')} className="btn-primario px-4 py-2 text-sm" aria-label={`Aceptar solicitud de ${s.comprador}`}>Aceptar</button>
+                  <button onClick={() => onResponder(s.id, 'Rechazada')} className="btn-secundario px-4 py-2 text-sm" aria-label={`Rechazar solicitud de ${s.comprador}`}>Rechazar</button>
                 </>
               )}
             </div>
@@ -35,6 +37,10 @@ function TablaSolicitudes({ filas, conAcciones }) {
 }
 
 export function PanelProductor() {
+  const { productos } = useProductos()
+  const { solicitudes } = useSolicitudesRecibidas()
+  const r = resumirSolicitudes(solicitudes)
+  const porAgotarse = productos.filter((p) => p.disponible < 10).length
   return (
     <Layout rol="productor" titulo="Panel del productor" descripcion="Así va tu finca hoy." accion={botonPublicar}>
       <section className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-banner p-6 text-white sm:flex-row sm:items-center sm:justify-between">
@@ -46,25 +52,56 @@ export function PanelProductor() {
         <span className="text-5xl" aria-hidden="true">👩‍🌾</span>
       </section>
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Estadistica titulo="Productos publicados" valor="12" nota="3 por agotarse" icono="📦" />
-        <Estadistica titulo="Solicitudes nuevas" valor="5" nota="Responde pronto" icono="📋" />
-        <Estadistica titulo="Aceptadas" valor="3" nota="Esta semana" icono="✅" />
-        <Estadistica titulo="Ventas del mes" valor="$480.000" nota="Noviembre" icono="💵" />
+        <Estadistica titulo="Productos publicados" valor={productos.length} nota={`${porAgotarse} por agotarse`} icono="📦" />
+        <Estadistica titulo="Solicitudes nuevas" valor={r.nuevas} nota={r.nuevas ? 'Responde pronto' : 'Estás al día'} icono="📋" />
+        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota="Pedidos confirmados" icono="✅" />
+        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="💵" />
       </div>
       <div className="mt-8 mb-3 flex items-center justify-between">
         <h2 className="text-h2">Solicitudes recientes</h2>
         <Link to="/productor/solicitudes" className="text-sm font-semibold text-primario">Ver todas las solicitudes</Link>
       </div>
-      <TablaSolicitudes filas={solicitudesRecibidas} />
+      <TablaSolicitudes filas={solicitudes.slice(0, 3)} />
     </Layout>
   )
 }
 
+export function validarProducto({ nombre, categoria, precio, disponible }) {
+  const errores = {}
+  if (nombre.trim().length < 3) errores.nombre = 'Escribe el nombre del producto (mínimo 3 letras).'
+  if (!categoria) errores.categoria = 'Elige una categoría.'
+  if (!(precio > 0)) errores.precio = 'El precio debe ser mayor que 0.'
+  if (!Number.isInteger(disponible) || disponible < 1) errores.disponible = 'La cantidad debe ser un número entero de al menos 1 kg.'
+  return errores
+}
+
 export function PublicarProducto() {
   const navegar = useNavigate()
+  const { publicar } = useProductos()
+  const [errores, setErrores] = useState({})
+
+  const enviar = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const datos = {
+      nombre: f.get('producto').trim(),
+      categoria: f.get('categoria') || '',
+      precio: Number(f.get('precio')),
+      disponible: Number(f.get('cantidad')),
+      descripcion: f.get('descripcion').trim(),
+    }
+    const encontrados = validarProducto(datos)
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length) return
+    const nuevo = publicar(datos)
+    navegar('/productor/publicado', { state: { producto: nuevo } })
+  }
+
+  const error = (campo) => errores[campo] && <p id={`error-${campo}`} role="alert" className="mt-1 text-xs text-error">{errores[campo]}</p>
+
   return (
     <Layout rol="productor" titulo="Publicar producto" descripcion="Cuéntale a los compradores qué cosechaste.">
-      <form className="tarjeta grid gap-5 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); navegar('/productor/publicado') }}>
+      <form noValidate className="tarjeta grid gap-5 md:grid-cols-2" onSubmit={enviar}>
         <div className="md:col-span-2">
           <span className="etiqueta">Foto del producto</span>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primario/40 bg-crema p-8 text-center text-sm text-gris">
@@ -73,8 +110,11 @@ export function PublicarProducto() {
             <input type="file" accept="image/*" className="sr-only" />
           </label>
         </div>
-        <Campo id="producto" etiqueta="Nombre del producto" placeholder="Papa criolla" required />
-        <fieldset>
+        <div>
+          <Campo id="producto" name="producto" etiqueta="Nombre del producto" placeholder="Papa criolla" required aria-invalid={!!errores.nombre} aria-describedby="error-nombre" />
+          {error('nombre')}
+        </div>
+        <fieldset aria-invalid={!!errores.categoria}>
           <legend className="etiqueta">Categoría</legend>
           <div className="grid grid-cols-2 gap-2">
             {categorias.map((c) => (
@@ -84,12 +124,19 @@ export function PublicarProducto() {
               </label>
             ))}
           </div>
+          {error('categoria')}
         </fieldset>
-        <Campo id="precio" etiqueta="Precio por kilo (COP)" type="number" min="0" placeholder="3000" required />
-        <Campo id="cantidad" etiqueta="Cantidad disponible (kg)" type="number" min="1" placeholder="20" required />
+        <div>
+          <Campo id="precio" name="precio" etiqueta="Precio por kilo (COP)" type="number" min="0" placeholder="3000" required aria-invalid={!!errores.precio} aria-describedby="error-precio" />
+          {error('precio')}
+        </div>
+        <div>
+          <Campo id="cantidad" name="cantidad" etiqueta="Cantidad disponible (kg)" type="number" min="1" placeholder="20" required aria-invalid={!!errores.disponible} aria-describedby="error-disponible" />
+          {error('disponible')}
+        </div>
         <div className="md:col-span-2">
           <label htmlFor="descripcion" className="etiqueta">Descripción (opcional)</label>
-          <textarea id="descripcion" rows="3" className="campo" placeholder="Cosechada esta semana, lavada y seleccionada." />
+          <textarea id="descripcion" name="descripcion" rows="3" className="campo" placeholder="Cosechada esta semana, lavada y seleccionada." />
         </div>
         <div className="flex justify-end md:col-span-2">
           <button className="btn-primario w-full sm:w-auto">Publicar ahora</button>
@@ -100,16 +147,21 @@ export function PublicarProducto() {
 }
 
 export function ProductoPublicado() {
+  const { state } = useLocation()
+  const { productos } = useProductos()
+  const p = state?.producto || productos[0]
   return (
     <Layout rol="productor" titulo="Producto publicado" activo="/productor/publicar">
       <Confirmacion titulo="Tu producto fue publicado" texto="Los compradores ya lo pueden ver en el catálogo.">
-        <div className="mt-6 flex w-full max-w-md items-center gap-4 rounded-xl bg-crema p-4 text-left">
-          <Miniatura icono="🥔" imagen="/productos/papa.png" alt="Papa criolla" />
-          <div>
-            <p className="font-semibold">Papa criolla, 20 kg</p>
-            <p className="text-sm text-gris">Tubérculos · {pesos(3000)} / kg</p>
+        {p && (
+          <div className="mt-6 flex w-full max-w-md items-center gap-4 rounded-xl bg-crema p-4 text-left">
+            <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} />
+            <div>
+              <p className="font-semibold">{p.nombre}, {p.disponible} kg</p>
+              <p className="text-sm text-gris">{p.categoria} · {pesos(p.precio)} / kg</p>
+            </div>
           </div>
-        </div>
+        )}
         <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link to="/productor/productos" className="btn-primario">Ver mis productos</Link>
           <Link to="/productor" className="btn-secundario">Volver al inicio</Link>
@@ -119,9 +171,33 @@ export function ProductoPublicado() {
   )
 }
 
+function EditarProducto({ producto, onGuardar, onCancelar }) {
+  const [precio, setPrecio] = useState(producto.precio)
+  const [disponible, setDisponible] = useState(producto.disponible)
+  const valido = Number(precio) > 0 && Number(disponible) >= 0 && Number.isInteger(Number(disponible))
+  const guardar = (e) => {
+    e.preventDefault()
+    if (valido) onGuardar({ precio: Number(precio), disponible: Number(disponible) })
+  }
+  return (
+    <form className="mt-4 grid gap-3" onSubmit={guardar}>
+      <Campo id={`precio-${producto.id}`} etiqueta="Precio por kilo" type="number" min="1" value={precio} onChange={(e) => setPrecio(e.target.value)} />
+      <Campo id={`disponible-${producto.id}`} etiqueta="Kilos disponibles" type="number" min="0" value={disponible} onChange={(e) => setDisponible(e.target.value)} />
+      {!valido && <p role="alert" className="text-xs text-error">Revisa el precio y la cantidad.</p>}
+      <div className="flex gap-2">
+        <button disabled={!valido} className="btn-primario flex-1 px-3 py-2 text-sm">Guardar</button>
+        <button type="button" onClick={onCancelar} className="btn-secundario flex-1 px-3 py-2 text-sm">Cancelar</button>
+      </div>
+    </form>
+  )
+}
+
 export function MisProductos() {
+  const { productos, editar, retirar } = useProductos()
+  const [editando, setEditando] = useState(null)
   return (
     <Layout rol="productor" titulo="Mis productos" descripcion="Edita el precio o la cantidad, o retira lo que ya vendiste." accion={botonPublicar}>
+      {productos.length === 0 && <p className="tarjeta text-center text-sm text-gris">No tienes productos publicados. Usa «Publicar producto» para subir tu cosecha.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {productos.map((p) => (
           <article key={p.id} className="tarjeta flex flex-col">
@@ -132,12 +208,18 @@ export function MisProductos() {
                 <p className="text-sm text-gris">{p.categoria}</p>
               </div>
             </div>
-            <p className="mt-4 font-semibold">{pesos(p.precio)} / kg</p>
-            <p className="text-sm text-gris">Disponible: {p.disponible} kg</p>
-            <div className="mt-4 flex gap-2">
-              <button className="btn-secundario flex-1 px-3 py-2 text-sm">Editar</button>
-              <button className="btn flex-1 border-2 border-error px-3 py-2 text-sm text-error hover:bg-red-50">Retirar</button>
-            </div>
+            {editando === p.id ? (
+              <EditarProducto producto={p} onCancelar={() => setEditando(null)} onGuardar={(cambios) => { editar(p.id, cambios); setEditando(null) }} />
+            ) : (
+              <>
+                <p className="mt-4 font-semibold">{pesos(p.precio)} / kg</p>
+                <p className="text-sm text-gris">Disponible: {p.disponible} kg</p>
+                <div className="mt-4 flex gap-2">
+                  <button onClick={() => setEditando(p.id)} className="btn-secundario flex-1 px-3 py-2 text-sm" aria-label={`Editar ${p.nombre}`}>Editar</button>
+                  <button onClick={() => retirar(p.id)} className="btn flex-1 border-2 border-error px-3 py-2 text-sm text-error hover:bg-red-50" aria-label={`Retirar ${p.nombre}`}>Retirar</button>
+                </div>
+              </>
+            )}
           </article>
         ))}
       </div>
@@ -146,30 +228,34 @@ export function MisProductos() {
 }
 
 export function SolicitudesRecibidas() {
+  const { solicitudes, responder } = useSolicitudesRecibidas()
   return (
     <Layout rol="productor" titulo="Solicitudes recibidas" descripcion="Acepta o rechaza los pedidos que te llegan.">
-      <TablaSolicitudes filas={solicitudesRecibidas} conAcciones />
+      <TablaSolicitudes filas={solicitudes} onResponder={responder} />
     </Layout>
   )
 }
 
 export function ResumenVentas() {
-  const masPedidos = [['Papa criolla', 18], ['Tomate chonto', 12], ['Cebolla cabezona', 7]]
-  const max = masPedidos[0][1]
+  const { solicitudes } = useSolicitudesRecibidas()
+  const r = resumirSolicitudes(solicitudes)
+  const max = r.masPedidos[0]?.[1] || 1
+  const porcentaje = r.total ? Math.round((r.aceptadas / r.total) * 100) : 0
   return (
     <Layout rol="productor" titulo="Resumen de ventas" descripcion="Lo que has vendido y lo que más te piden.">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Estadistica titulo="Solicitudes recibidas" valor="24" nota="Noviembre" icono="📋" />
-        <Estadistica titulo="Aceptadas" valor="19" nota="79 % del total" icono="✅" />
-        <Estadistica titulo="Rechazadas" valor="5" nota="Sin cantidad suficiente" icono="✖️" />
-        <Estadistica titulo="Total vendido" valor="$480.000" nota="Noviembre" icono="💵" />
+        <Estadistica titulo="Solicitudes recibidas" valor={r.total} nota={`${r.nuevas} sin responder`} icono="📋" />
+        <Estadistica titulo="Aceptadas" valor={r.aceptadas} nota={`${porcentaje} % del total`} icono="✅" />
+        <Estadistica titulo="Rechazadas" valor={r.rechazadas} nota="Pedidos que no aceptaste" icono="✖️" />
+        <Estadistica titulo="Total vendido" valor={pesos(r.vendido)} nota="Solicitudes aceptadas" icono="💵" />
       </div>
       <section className="tarjeta mt-6">
         <h2 className="text-h2">Lo que más te piden</h2>
         <ul className="mt-4 space-y-3">
-          {masPedidos.map(([nombre, n]) => (
+          {r.masPedidos.length === 0 && <li className="text-sm text-gris">Aún no hay solicitudes.</li>}
+          {r.masPedidos.map(([nombre, n]) => (
             <li key={nombre}>
-              <div className="flex justify-between text-sm"><span>{nombre}</span><span className="font-semibold">{n} solicitudes</span></div>
+              <div className="flex justify-between text-sm"><span>{nombre}</span><span className="font-semibold">{n} {n === 1 ? 'solicitud' : 'solicitudes'}</span></div>
               <div className="mt-1 h-3 rounded-full bg-crema"><div className="h-3 rounded-full bg-primario" style={{ width: `${(n / max) * 100}%` }} /></div>
             </li>
           ))}
