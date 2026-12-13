@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Campo } from '../components/Ui'
 import Icono from '../components/Icono'
+import { useSesion, validarIngreso, validarRegistro } from '../hooks/useSesion'
+
+const inicioDe = (rol) => (rol === 'productor' ? '/productor' : '/catalogo')
 
 function PanelAcceso({ children }) {
   return (
@@ -11,7 +14,8 @@ function PanelAcceso({ children }) {
         <p className="text-h2 font-bold">AgriMarket</p>
         <div className="my-10 md:my-0">
           <h1 className="text-3xl font-bold leading-tight md:text-4xl">Del campo colombiano<br />a tu mesa.</h1>
-          <p className="mt-3 max-w-sm text-white/90">Conectamos pequeños productores con personas que quieren comprar fresco y directo.</p>        </div>
+          <p className="mt-3 max-w-sm text-white/90">Conectamos pequeños productores con personas que quieren comprar fresco y directo.</p>
+        </div>
         <div className="hidden md:block">
           <p className="font-semibold">Un mercado más cercano.</p>
           <p className="text-sm text-white/80">Sin intermediarios, con precios claros desde el principio.</p>
@@ -24,15 +28,41 @@ function PanelAcceso({ children }) {
   )
 }
 
+function CampoConError({ error, id, ...props }) {
+  return (
+    <div>
+      <Campo id={id} aria-invalid={!!error} aria-describedby={`error-${id}`} {...props} />
+      {error && <p id={`error-${id}`} role="alert" className="mt-1 text-xs text-error">{error}</p>}
+    </div>
+  )
+}
+
 export function Login() {
   const navegar = useNavigate()
+  const { ingresar } = useSesion()
+  const [errores, setErrores] = useState({})
+
+  const enviar = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const datos = { correo: f.get('correo').trim(), clave: f.get('clave') }
+    const encontrados = validarIngreso(datos)
+    if (!Object.keys(encontrados).length) {
+      const sesion = ingresar(datos.correo, datos.clave)
+      if (sesion) return navegar(inicioDe(sesion.rol))
+      encontrados.general = 'El correo o la contraseña no coinciden.'
+    }
+    setErrores(encontrados)
+  }
+
   return (
     <PanelAcceso>
       <h2 className="text-h1">Bienvenido de nuevo</h2>
       <p className="mt-1 text-badge font-normal text-gris">Ingresa con tu correo para continuar.</p>
-      <form className="mt-8 space-y-5" onSubmit={(e) => { e.preventDefault(); navegar('/productor') }}>
-        <Campo id="correo" etiqueta="Correo electrónico" type="email" placeholder="ejemplo@correo.com" autoComplete="email" />
-        <Campo id="clave" etiqueta="Contraseña" type="password" placeholder="••••••••" autoComplete="current-password" />
+      <form noValidate className="mt-8 space-y-5" onSubmit={enviar}>
+        <CampoConError id="correo" name="correo" etiqueta="Correo electrónico" type="email" placeholder="ejemplo@correo.com" autoComplete="email" error={errores.correo} />
+        <CampoConError id="clave" name="clave" etiqueta="Contraseña" type="password" placeholder="••••••••" autoComplete="current-password" error={errores.clave} />
+        {errores.general && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-error">{errores.general}</p>}
         <button className="btn-primario w-full">Ingresar</button>
       </form>
       <p className="mt-6 text-center text-badge font-normal text-gris">¿Es tu primera vez en AgriMarket?</p>
@@ -40,19 +70,46 @@ export function Login() {
       <p className="mt-2 text-center text-xs text-gris">
         ¿Solo quieres mirar? <Link to="/catalogo" className="text-primario underline">Ver el catálogo</Link>
       </p>
+      <div className="mt-6 rounded-xl bg-crema p-4 text-xs text-gris">
+        <p className="font-semibold text-bosque">Cuentas de prueba (contraseña: agri2026)</p>
+        <p>Productor: productor@agrimarket.co</p>
+        <p>Comprador: comprador@agrimarket.co</p>
+      </div>
     </PanelAcceso>
   )
 }
 
 export function Registro() {
   const [rol, setRol] = useState('productor')
+  const [errores, setErrores] = useState({})
   const navegar = useNavigate()
+  const { usuarios, registrar } = useSesion()
+
   const opcion = (valor, texto, icono) => (
     <button type="button" onClick={() => setRol(valor)} aria-pressed={rol === valor}
       className={`flex flex-1 flex-col items-center rounded-xl border-2 p-4 text-badge transition ${rol === valor ? 'border-primario bg-primario-claro text-primario-oscuro' : 'border-gris-claro text-gris'}`}>
       <Icono nombre={icono} className="h-7 w-7 text-primario" />{texto}
     </button>
   )
+
+  const enviar = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const datos = {
+      rol,
+      nombre: f.get('nombre').trim(),
+      correo: f.get('correo').trim().toLowerCase(),
+      celular: f.get('celular').trim(),
+      finca: (f.get('finca') || '').trim(),
+      municipio: (f.get('municipio') || '').trim(),
+      clave: f.get('clave'),
+    }
+    const encontrados = validarRegistro(datos, usuarios)
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length) return
+    registrar(datos)
+    navegar(inicioDe(rol))
+  }
 
   return (
     <PanelAcceso>
@@ -62,17 +119,17 @@ export function Registro() {
         {opcion('productor', 'Soy productor', 'productor')}
         {opcion('consumidor', 'Soy comprador', 'catalogo')}
       </div>
-      <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); navegar(rol === 'productor' ? '/productor' : '/catalogo') }}>
-        <Campo id="nombre" etiqueta="Nombre completo" placeholder="Carlos Pérez" required autoComplete="name" />
-        <Campo id="correo-r" etiqueta="Correo electrónico" type="email" placeholder="ejemplo@correo.com" required autoComplete="email" />
-        <Campo id="celular" etiqueta="Celular" type="tel" placeholder="300 123 4567" required autoComplete="tel" />
+      <form noValidate className="mt-6 space-y-4" onSubmit={enviar}>
+        <CampoConError id="nombre" name="nombre" etiqueta="Nombre completo" placeholder="Carlos Pérez" autoComplete="name" error={errores.nombre} />
+        <CampoConError id="correo-r" name="correo" etiqueta="Correo electrónico" type="email" placeholder="ejemplo@correo.com" autoComplete="email" error={errores.correo} />
+        <CampoConError id="celular" name="celular" etiqueta="Celular" type="tel" placeholder="300 123 4567" autoComplete="tel" error={errores.celular} />
         {rol === 'productor' && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo id="finca" etiqueta="Nombre de la finca" placeholder="Finca La Esperanza" required />
-            <Campo id="municipio" etiqueta="Municipio" placeholder="Zipaquirá" required />
+            <CampoConError id="finca" name="finca" etiqueta="Nombre de la finca" placeholder="Finca La Esperanza" error={errores.finca} />
+            <CampoConError id="municipio" name="municipio" etiqueta="Municipio" placeholder="Zipaquirá" error={errores.municipio} />
           </div>
         )}
-        <Campo id="clave-r" etiqueta="Contraseña" type="password" placeholder="Mínimo 8 caracteres" minLength={8} required autoComplete="new-password" />
+        <CampoConError id="clave-r" name="clave" etiqueta="Contraseña" type="password" placeholder="Mínimo 8 caracteres" autoComplete="new-password" error={errores.clave} />
         <button className="btn-primario w-full">Crear cuenta</button>
       </form>
       <p className="mt-6 text-center text-badge font-normal text-gris">

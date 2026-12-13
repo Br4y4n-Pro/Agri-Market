@@ -1,0 +1,31 @@
+:root {
+  --color-primario: 11 143 22;
+  --color-primario-oscuro: 0 100 0;
+  --color-primario-claro: 232 245 233;
+  --color-intenso: 17 125 46;
+  --color-bosque: 30 30 30;
+  --color-hueso: 255 255 255;
+  --color-crema: 252 252 248;
+  --color-activo: 244 213 63;
+  --color-banner: 0 100 0;
+  --color-gris: 122 122 122;
+  --color-gris-claro: 217 217 217;
+  --color-exito: 52 199 89;
+  --color-error: 216 15 34;
+  --color-pendiente: 229 184 0;
+  --color-pendiente-fondo: 255 247 214;
+
+  --fuente-base: 'Poppins', system-ui, 'Segoe UI', Arial, sans-serif;
+
+  --texto-h1: 2rem;
+  --texto-h2: 1.75rem;
+  --texto-h3: 1.5rem;
+  --texto-h4: 1.25rem;
+  --texto-cuerpo: 1rem;
+  --texto-badge: 0.875rem;
+  --texto-insignia: 0.75rem;
+
+  --radio-campo: 0.5rem;
+  --radio-tarjeta: 1rem;
+  --radio-boton: 9999px;
+}

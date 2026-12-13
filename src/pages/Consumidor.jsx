@@ -1,26 +1,35 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import Icono from '../components/Icono'
 import { Estado, Estadistica, Miniatura, Confirmacion } from '../components/Ui'
-import { productos, categorias, misSolicitudes, pesos } from '../data/datos'
+import { categorias, pesos } from '../data/datos'
+import { useProductos } from '../hooks/useProductos'
+import { useMisSolicitudes, validarCantidad } from '../hooks/useMisSolicitudes'
 
 const botonSolicitudes = <Link to="/mis-solicitudes" className="btn-primario self-start">Mis solicitudes</Link>
 
+export function filtrarProductos(productos, categoria, busqueda) {
+  const texto = busqueda.trim().toLowerCase()
+  return productos.filter((p) => p.disponible > 0 && (!categoria || p.categoria === categoria) && (!texto || p.nombre.toLowerCase().includes(texto)))
+}
+
 export function Catalogo() {
   const [params] = useSearchParams()
+  const { productos } = useProductos()
   const [categoria, setCategoria] = useState(null)
   const [busqueda, setBusqueda] = useState('')
-  const texto = busqueda.trim().toLowerCase()
-  const lista = productos.filter((p) => (!categoria || p.categoria === categoria) && (!texto || p.nombre.toLowerCase().includes(texto)))
+  const lista = filtrarProductos(productos, categoria, busqueda)
+  const cuantos = (nombre) => filtrarProductos(productos, nombre, '').length
 
   return (
     <Layout rol="consumidor" titulo="Catálogo de productos" descripcion="Compra directo a los campesinos de Cundinamarca." accion={botonSolicitudes}
       activo={params.get('vista') === 'categorias' ? '/catalogo?vista=categorias' : undefined}>
-      <div className="mb-6">
+      <div className="relative mb-6">
         <label htmlFor="buscar" className="sr-only">Buscar un producto</label>
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gris"><Icono nombre="buscar" /></span>
         <input id="buscar" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Busca un producto, por ejemplo: papa criolla" className="campo" />
+          placeholder="Busca un producto, por ejemplo: papa criolla" className="campo pl-12" />
       </div>
 
       <section className="flex flex-col overflow-hidden rounded-2xl bg-banner text-white sm:flex-row">
@@ -40,7 +49,7 @@ export function Catalogo() {
         {categorias.map((c) => (
           <button key={c.nombre} onClick={() => setCategoria(categoria === c.nombre ? null : c.nombre)} aria-pressed={categoria === c.nombre}
             className={`text-left transition ${categoria === c.nombre ? 'ring-2 ring-primario rounded-xl' : ''}`}>
-            <Estadistica titulo={c.nombre} valor={c.total} nota="productos disponibles" icono={c.icono} />
+            <Estadistica titulo={c.nombre} valor={cuantos(c.nombre)} nota="productos disponibles" icono={c.icono} />
           </button>
         ))}
       </div>
@@ -78,9 +87,27 @@ export function Catalogo() {
 export function DetalleProducto() {
   const { id } = useParams()
   const navegar = useNavigate()
-  const p = productos.find((x) => x.id === Number(id)) || productos[1]
-  const [kilos, setKilos] = useState(3)
-  const excede = kilos > p.disponible
+  const { productos } = useProductos()
+  const { enviar } = useMisSolicitudes()
+  const p = productos.find((x) => String(x.id) === id)
+  const [kilos, setKilos] = useState(1)
+
+  if (!p) {
+    return (
+      <Layout rol="consumidor" titulo="Producto no encontrado" activo="/catalogo">
+        <div className="tarjeta text-center">
+          <p className="text-gris">Este producto ya no está publicado.</p>
+          <Link to="/catalogo" className="btn-primario mt-4">Volver al catálogo</Link>
+        </div>
+      </Layout>
+    )
+  }
+
+  const error = validarCantidad(kilos, p.disponible)
+  const pedir = () => {
+    const solicitud = enviar(p, kilos)
+    navegar('/solicitud-enviada', { state: { solicitud, producto: p } })
+  }
 
   return (
     <Layout rol="consumidor" titulo="Detalle del producto" descripcion="Conoce el producto y a quien lo cultiva antes de hacer tu pedido." activo="/catalogo">
@@ -88,6 +115,7 @@ export function DetalleProducto() {
         <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} tam="lg" />
         <h2 className="mt-4 text-3xl font-bold text-primario">{p.nombre}</h2>
         <p className="mt-1 text-sm text-gris">{p.categoria} · Cosechada {p.cosecha} en {p.origen}</p>
+        {p.descripcion && <p className="mt-2 max-w-lg text-sm">{p.descripcion}</p>}
 
         <div className="mt-6 w-full max-w-lg rounded-xl bg-crema p-5 text-left">
           <p className="text-h3">{pesos(p.precio)} / kg · Disponible: {p.disponible} kg</p>
@@ -95,15 +123,15 @@ export function DetalleProducto() {
           <label htmlFor="kilos" className="etiqueta mt-4">Cantidad a pedir (kg)</label>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setKilos(Math.max(1, kilos - 1))} className="btn-secundario h-11 w-11 p-0" aria-label="Quitar un kilo">−</button>
-            <input id="kilos" type="number" min="1" value={kilos} onChange={(e) => setKilos(Math.max(1, Number(e.target.value)))} className="campo w-24 text-center" />
+            <input id="kilos" type="number" min="1" value={kilos} onChange={(e) => setKilos(Number(e.target.value))} aria-invalid={!!error} className="campo w-24 text-center" />
             <button type="button" onClick={() => setKilos(kilos + 1)} className="btn-secundario h-11 w-11 p-0" aria-label="Agregar un kilo">+</button>
-            <span className="ml-auto font-semibold">Total: {pesos(kilos * p.precio)}</span>
+            <span className="ml-auto font-semibold">Total: {pesos(error ? 0 : kilos * p.precio)}</span>
           </div>
-          {excede && <p role="alert" className="mt-2 text-sm text-error">Solo hay {p.disponible} kg disponibles.</p>}
+          {error && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
         </div>
 
         <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <button disabled={excede} onClick={() => navegar('/solicitud-enviada', { state: { p, kilos } })} className="btn-primario">Enviar solicitud</button>
+          <button disabled={!!error} onClick={pedir} className="btn-primario">Enviar solicitud</button>
           <Link to="/catalogo" className="btn-secundario">Volver al catálogo</Link>
         </div>
         <p className="mt-4 text-xs text-gris">El pago y la entrega se acuerdan directamente con el productor.</p>
@@ -113,18 +141,24 @@ export function DetalleProducto() {
 }
 
 export function SolicitudEnviada() {
-  const p = productos[1]
+  const { state } = useLocation()
+  const { productos } = useProductos()
+  const { solicitudes } = useMisSolicitudes()
+  const s = state?.solicitud || solicitudes[0]
+  const p = state?.producto || productos.find((x) => x.nombre === s?.producto)
   return (
     <Layout rol="consumidor" titulo="Solicitud enviada" descripcion="Tu pedido ya le llegó al productor." activo="/mis-solicitudes">
-      <Confirmacion titulo="Tu solicitud fue enviada" texto="El productor revisará tu pedido y te avisaremos cuando lo acepte.">
-        <div className="mt-6 flex w-full max-w-md items-center gap-4 rounded-xl bg-crema p-4 text-left">
-          <Miniatura icono={p.icono} imagen={p.imagen} alt={p.nombre} />
-          <div>
-            <p className="font-semibold">{p.nombre}, 3 kg, {pesos(p.precio)} / kg</p>
-            <p className="text-sm text-gris">{p.productor} · Total: {pesos(9000)}</p>
-            <Estado valor="Pendiente" />
+      <Confirmacion titulo="Tu solicitud fue enviada" texto="El productor revisará tu pedido y lo verás aceptado o rechazado en Mis solicitudes.">
+        {s && (
+          <div className="mt-6 flex w-full max-w-md items-center gap-4 rounded-xl bg-crema p-4 text-left">
+            <Miniatura icono={p?.icono || 'canasta'} imagen={p?.imagen} alt={s.producto} />
+            <div>
+              <p className="font-semibold">{s.producto}, {s.cantidad} kg</p>
+              <p className="text-sm text-gris">{s.productor} · Total: {pesos(s.total)}</p>
+              <Estado valor={s.estado} />
+            </div>
           </div>
-        </div>
+        )}
         <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link to="/mis-solicitudes" className="btn-primario">Ver mis solicitudes</Link>
           <Link to="/catalogo" className="btn-secundario">Seguir comprando</Link>
@@ -135,10 +169,12 @@ export function SolicitudEnviada() {
 }
 
 export function MisSolicitudes() {
+  const { solicitudes } = useMisSolicitudes()
   return (
     <Layout rol="consumidor" titulo="Mis solicitudes" descripcion="Revisa si el productor ya aceptó tu pedido.">
+      {solicitudes.length === 0 && <p className="tarjeta text-center text-sm text-gris">Todavía no has enviado solicitudes. Busca un producto en el catálogo.</p>}
       <ul className="space-y-3">
-        {misSolicitudes.map((s) => (
+        {solicitudes.map((s) => (
           <li key={s.id} className="tarjeta flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{s.producto} · {s.cantidad} kg</p>

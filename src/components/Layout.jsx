@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom'
 import Icono from './Icono'
+import { useSesion } from '../hooks/useSesion'
 
 const menus = {
   productor: {
@@ -24,6 +25,7 @@ const menus = {
 
 export default function Layout({ rol, activo, titulo, descripcion, accion, children }) {
   const menu = menus[rol]
+  const { salir } = useSesion()
   const esActivo = (isActive, to) => (activo ? activo === to : isActive && !to.includes('?'))
   const claseItem = (isActive, to) =>
     `flex items-center gap-3 rounded-lg px-3 py-2 text-badge transition ${
@@ -45,14 +47,14 @@ export default function Layout({ rol, activo, titulo, descripcion, accion, child
           </nav>
         </div>
         <div className="border-t border-black/10 pt-4">
-          <Link to="/" className="flex items-center gap-2 text-badge text-primario-oscuro"><Icono nombre="volver" className="h-4 w-4" /> Cerrar sesión</Link>
+          <Link to="/" onClick={salir} className="flex items-center gap-2 text-badge text-primario-oscuro"><Icono nombre="volver" className="h-4 w-4" /> Cerrar sesión</Link>
           <p className="mt-3 text-xs text-gris">Del campo colombiano a tu mesa.</p>
         </div>
       </aside>
 
       <header className="flex items-center justify-between bg-crema px-4 py-3 lg:hidden">
         <Link to="/" className="text-h2 font-bold text-primario">AgriMarket</Link>
-        <Link to="/" className="text-badge text-primario-oscuro">Salir</Link>
+        <Link to="/" onClick={salir} className="text-badge text-primario-oscuro">Salir</Link>
       </header>
 
       <main className="flex-1 px-4 pb-28 pt-6 sm:px-8 lg:px-12 lg:pb-12 lg:pt-10">
